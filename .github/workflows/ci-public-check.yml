@@ -1,0 +1,83 @@
+name: CI Public Check (apsil-contracts)
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-contracts:
+    if: startsWith(github.repository, 'apsil-eu/')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Verify public contracts governance, assets, schemas, and isolation
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $errors = New-Object System.Collections.Generic.List[string]
+
+          if (Test-Path "live") {
+            $errors.Add("UNEXPECTED_DIR: live/")
+          }
+
+          foreach ($req in @(
+            "README.md",
+            "LICENSE",
+            "NOTICE.md",
+            "THIRD_PARTY_LICENSES.md",
+            "SECURITY.md",
+            "CHANGELOG.md",
+            "debrief/README.md",
+            "debrief/apsil_share_manifest.schema.json",
+            "debrief/apsil_install_cert.schema.json",
+            "debrief/apsil_debrief_package.schema.json",
+            "telemetry/apsil-unified-pack-1.schema.json"
+          )) {
+            if (-not (Test-Path $req)) { $errors.Add("MISSING_FILE: $req") }
+          }
+
+          $lic = Get-Content "LICENSE" -Raw -Encoding UTF8
+          if ($lic -notmatch "MIT License" -or $lic -notmatch "THIRD-PARTY & SDK COMPATIBILITY NOTICE") {
+            $errors.Add("LICENSE_INVALID")
+          }
+
+          $woffCount = (Get-ChildItem "design-tokens/assets/fonts" -Filter "*.woff2" -ErrorAction SilentlyContinue).Count
+          if ($woffCount -ne 16) { $errors.Add("BAD_WOFF2_COUNT: $woffCount (expected 16)") }
+
+          $ofl = Get-Content "design-tokens/assets/fonts/OFL.txt" -Raw -Encoding UTF8
+          if ($ofl -notmatch "Chakra Petch" -or $ofl -notmatch "IBM Plex" -or $ofl -notmatch "2017-2018") {
+            $errors.Add("OFL_INCOMPLETE")
+          }
+
+          $svgs = Get-ChildItem "design-tokens/assets" -Filter "*.svg" -ErrorAction SilentlyContinue
+          if ($svgs.Count -ne 6) { $errors.Add("BAD_SVG_COUNT: $($svgs.Count) (expected 6)") }
+          foreach ($svg in $svgs) {
+            $stxt = Get-Content $svg.FullName -Raw -Encoding UTF8
+            if ($stxt -match "<(text|tspan|image)\b") { $errors.Add("SVG_FORBIDDEN_TAG: $($svg.Name)") }
+          }
+
+          foreach ($dir in @("design-tokens", "telemetry", "debrief")) {
+            if (Test-Path $dir) {
+              Get-ChildItem $dir -Recurse -Filter "*.json" -File | ForEach-Object {
+                try { Get-Content $_.FullName -Raw -Encoding UTF8 | ConvertFrom-Json | Out-Null }
+                catch { $errors.Add("INVALID_JSON: $($_.FullName)") }
+              }
+            }
+          }
+
+          if ($errors.Count -gt 0) {
+            $errors | ForEach-Object { Write-Host "  - $_" }
+            exit 1
+          }
+          Write-Host "CI Public Check (apsil-contracts): PASS"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+      - name: Validate schemas with AJV Draft 2020-12 and parity vectors
+        run: |
+          npm --prefix /tmp/ajv-ci install --no-save ajv@8 ajv-formats@3
+          NODE_PATH=/tmp/ajv-ci/node_modules node scripts/validate-schemas.mjs --require-ajv

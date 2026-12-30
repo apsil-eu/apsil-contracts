@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://apsil.eu/schemas/apsil_debrief_package.schema.json",
+  "title": "Apsil Post-Session Debrief Package Envelope (apsil_debrief_package/1)",
+  "description": "Self-contained .apdebrief JSON envelope bundling an apsil_share_manifest/1 (v1.1) and a base64-encoded debrief_v1-filtered .apreplay binary payload.",
+  "type": "object",
+  "required": ["schema", "manifest", "payload"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": { "const": "apsil_debrief_package/1" },
+    "manifest": { "$ref": "apsil_share_manifest.schema.json" },
+    "payload": {
+      "type": "object",
+      "required": ["format", "filename", "encoding", "data_b64"],
+      "additionalProperties": false,
+      "properties": {
+        "format": { "const": "apreplay" },
+        "filename": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "encoding": { "const": "base64" },
+        "data_b64": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}

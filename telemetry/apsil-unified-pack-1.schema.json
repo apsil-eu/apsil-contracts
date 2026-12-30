@@ -1,0 +1,569 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://apsil.eu/schemas/apsil-unified-pack-1.schema.json",
+  "title": "Apsil Unified Pack v2.1 (apsil_unified_pack/1)",
+  "description": "Open client-side ship, 3D mesh (0 UV bytes), 2.5D ship interior, 2.5D tactical map, and 3D racing track pack format imported locally by Apsil Replay (64 MiB decompressed cap, cumulative import supported, zero network upload).",
+  "type": "object",
+  "required": ["meta"],
+  "anyOf": [
+    { "required": ["ships"] },
+    { "required": ["models_3d"] },
+    { "required": ["interiors_25d"] },
+    { "required": ["maps_25d"] },
+    { "required": ["tracks_3d"] }
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "meta": {
+      "type": "object",
+      "required": ["schema"],
+      "additionalProperties": true,
+      "properties": {
+        "schema": { "const": "apsil_unified_pack/1" },
+        "pack_format": { "type": "string", "minLength": 1 },
+        "profile": { "type": "string" },
+        "skin_schema": { "type": "string" },
+        "interior_schema": { "type": "string" },
+        "map_schema": { "type": "string" },
+        "track_schema": { "type": "string" },
+        "track": { "type": "string" },
+        "generator": { "type": "string" },
+        "generated_utc": { "type": "string", "format": "date-time" },
+        "archetype_spec_version": { "type": "string" },
+        "archetype_spec_frozen_utc": { "type": "string", "format": "date-time" },
+        "fanmade_catalog_version": { "type": "string" },
+        "redistributable": { "type": "boolean" },
+        "redistributable_in_mit_repo": { "type": "boolean" },
+        "hosting_mode": { "type": "string" },
+        "license": { "type": "string" },
+        "license_notice": { "type": "string" },
+        "license_url": { "type": "string" },
+        "data_notice": { "type": "string" },
+        "models_license": { "type": "string" },
+        "precision": { "type": "integer", "minimum": 0 },
+        "crafted_count": { "type": "integer", "minimum": 0 },
+        "full_crafted_count": { "type": "integer", "minimum": 0 },
+        "proto_degraded_count": { "type": "integer", "minimum": 0 },
+        "archetype_count": { "type": "integer", "minimum": 0 },
+        "ship_count": { "type": "integer", "minimum": 0 },
+        "model_count": { "type": "integer", "minimum": 0 },
+        "interior_count": { "type": "integer", "minimum": 0 },
+        "map_count": { "type": "integer", "minimum": 0 },
+        "track_count": { "type": "integer", "minimum": 0 },
+        "signature": {
+          "type": "object",
+          "required": ["alg", "kid", "signed_utc", "payload_sha256", "value"],
+          "additionalProperties": false,
+          "properties": {
+            "alg": { "const": "ES256" },
+            "kid": { "type": "string", "pattern": "^[a-f0-9]{16}$" },
+            "signed_utc": { "type": "string", "format": "date-time" },
+            "payload_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+            "value": { "type": "string", "pattern": "^[A-Za-z0-9_-]{86}$" }
+          }
+        }
+      }
+    },
+    "style_presets": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "schema": { "const": "apsil_skin_zones/1" },
+        "default_style": { "type": "string" },
+        "signature_finish_default": { "type": "string" },
+        "signature_finishes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": ["id", "label"],
+            "additionalProperties": true,
+            "properties": {
+              "id": { "type": "string", "minLength": 1 },
+              "code": { "type": "string" },
+              "label": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "iff_standard": { "$ref": "#/$defs/iffPalette" },
+        "iff_okabe_ito": { "$ref": "#/$defs/iffPalette" }
+      }
+    },
+    "fps_physics": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "ships": {
+      "type": "array",
+      "minItems": 0,
+      "items": { "$ref": "#/$defs/shipEntry" }
+    },
+    "models_3d": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/$defs/model3d" }
+    },
+    "interiors_25d": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/$defs/interior25d" }
+    },
+    "maps_25d": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/$defs/map25d" }
+    },
+    "tracks_3d": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/$defs/track3d" }
+    }
+  },
+  "$defs": {
+    "iffPalette": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "pov": { "type": "string" },
+        "ally": { "type": "string" },
+        "hostile": { "type": "string" },
+        "neutral": { "type": "string" }
+      }
+    },
+    "shipEntry": {
+      "type": "object",
+      "required": ["id", "class_name", "name"],
+      "additionalProperties": true,
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "pattern": "^[a-z0-9_]+$" },
+        "class_name": { "type": "string", "minLength": 1 },
+        "class_aliases": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "family": { "type": "string" },
+        "name": { "type": "string", "minLength": 1 },
+        "manufacturer_code": { "type": "string" },
+        "career": { "type": "string" },
+        "role": { "type": "string" },
+        "flags": {
+          "type": "object",
+          "additionalProperties": true,
+          "properties": {
+            "is_spaceship": { "type": "boolean" },
+            "is_vehicle": { "type": "boolean" },
+            "is_gravlev": { "type": "boolean" },
+            "is_power_suit": { "type": "boolean" }
+          }
+        },
+        "size": {
+          "type": "object",
+          "additionalProperties": true,
+          "properties": {
+            "class": { "type": "number", "minimum": 0 },
+            "length_m": { "type": "number", "minimum": 0 },
+            "width_m": { "type": "number", "minimum": 0 },
+            "height_m": { "type": "number", "minimum": 0 }
+          }
+        },
+        "crew": {
+          "type": "object",
+          "additionalProperties": true,
+          "properties": {
+            "min": { "type": "number", "minimum": 0 },
+            "max": { "type": "number", "minimum": 0 }
+          }
+        },
+        "shield": {
+          "type": "object",
+          "additionalProperties": true,
+          "properties": {
+            "faces": { "type": "integer", "enum": [1, 2, 4] }
+          }
+        },
+        "flight": {
+          "type": ["object", "null"],
+          "additionalProperties": true,
+          "properties": {
+            "scm_mps": { "type": ["number", "null"] },
+            "max_mps": { "type": ["number", "null"] },
+            "boost_forward_mps": { "type": ["number", "null"] },
+            "boost_backward_mps": { "type": ["number", "null"] },
+            "pitch_dps": { "type": ["number", "null"] },
+            "yaw_dps": { "type": ["number", "null"] },
+            "roll_dps": { "type": ["number", "null"] }
+          }
+        },
+        "physics": {
+          "type": ["object", "null"],
+          "additionalProperties": true
+        },
+        "model": {
+          "type": "object",
+          "additionalProperties": true,
+          "properties": {
+            "key": { "type": "string", "minLength": 1 },
+            "archetype": { "type": "string" },
+            "scale_x": { "type": "number", "exclusiveMinimum": 0 },
+            "scale_z": { "type": "number", "exclusiveMinimum": 0 },
+            "length_m": { "type": "number", "minimum": 0 },
+            "width_ratio": { "type": "number", "minimum": 0 },
+            "height_ratio": { "type": "number", "minimum": 0 },
+            "source": { "type": "string" }
+          }
+        },
+        "interior": {
+          "type": ["object", "null"],
+          "additionalProperties": true,
+          "properties": {
+            "has_walkable_interior": { "type": "boolean" },
+            "key": { "type": ["string", "null"] },
+            "status": {
+              "type": "string",
+              "enum": ["mapped", "draft_schematic", "pending", "none"]
+            },
+            "deck_count": { "type": "integer", "minimum": 0 }
+          }
+        }
+      }
+    },
+    "model3d": {
+      "type": "object",
+      "required": ["verts", "tris"],
+      "additionalProperties": true,
+      "not": { "required": ["uvs"] },
+      "properties": {
+        "key": { "type": "string" },
+        "label": { "type": "string" },
+        "is_procedural": { "type": "boolean" },
+        "default_length_m": { "type": "number", "minimum": 0 },
+        "width_ratio": { "type": "number", "minimum": 0 },
+        "height_ratio": { "type": "number", "minimum": 0 },
+        "vert_count": { "type": "integer", "minimum": 0 },
+        "tri_count": { "type": "integer", "minimum": 0 },
+        "verts": {
+          "type": "array",
+          "items": { "type": "number" }
+        },
+        "tris": {
+          "type": "array",
+          "items": { "type": "integer", "minimum": 0 }
+        },
+        "mats": {
+          "type": "array",
+          "items": { "type": "integer", "minimum": 0, "maximum": 3 }
+        },
+        "zones": {
+          "type": "array",
+          "items": { "type": "integer", "minimum": 0, "maximum": 8 }
+        }
+      }
+    },
+    "point2d": {
+      "type": "array",
+      "prefixItems": [{ "type": "number" }, { "type": "number" }],
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "point3d": {
+      "type": "array",
+      "prefixItems": [{ "type": "number" }, { "type": "number" }, { "type": "number" }],
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "wallTyped": {
+      "type": "object",
+      "required": ["points"],
+      "additionalProperties": true,
+      "properties": {
+        "id": { "type": "string" },
+        "kind": { "type": "string", "enum": ["solid", "window", "railing"] },
+        "points": {
+          "type": "array",
+          "minItems": 2,
+          "items": { "$ref": "#/$defs/point2d" }
+        },
+        "h_m": { "type": "number", "minimum": 0 },
+        "sill_h_m": { "type": "number", "minimum": 0 },
+        "label": { "type": "string" }
+      }
+    },
+    "wallEntry": {
+      "oneOf": [
+        {
+          "type": "array",
+          "minItems": 2,
+          "items": { "$ref": "#/$defs/point2d" }
+        },
+        { "$ref": "#/$defs/wallTyped" }
+      ]
+    },
+    "obstacle25d": {
+      "type": "object",
+      "required": ["kind", "h_m"],
+      "additionalProperties": true,
+      "properties": {
+        "id": { "type": "string" },
+        "kind": { "type": "string", "enum": ["low_cover", "high_cover", "pillar", "crate", "prop"] },
+        "polygon": {
+          "type": "array",
+          "minItems": 3,
+          "items": { "$ref": "#/$defs/point2d" }
+        },
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "w": { "type": "number", "exclusiveMinimum": 0 },
+        "d": { "type": "number", "exclusiveMinimum": 0 },
+        "yaw_deg": { "type": "number" },
+        "h_m": { "type": "number", "exclusiveMinimum": 0 },
+        "z_base_m": { "type": "number" },
+        "label": { "type": "string" }
+      }
+    },
+    "portal25d": {
+      "type": "object",
+      "required": ["type", "x", "y"],
+      "additionalProperties": true,
+      "properties": {
+        "type": { "type": "string", "enum": ["airlock", "elevator", "door", "stairs", "ladder", "ramp"] },
+        "label": { "type": "string" },
+        "target_deck_id": { "type": "string" },
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "z_m": { "type": "number" },
+        "polygon": {
+          "type": "array",
+          "minItems": 3,
+          "items": { "$ref": "#/$defs/point2d" }
+        },
+        "z_start_m": { "type": "number" },
+        "z_end_m": { "type": "number" },
+        "slope_from": { "$ref": "#/$defs/point2d" },
+        "slope_to": { "$ref": "#/$defs/point2d" },
+        "vertex_z_m": {
+          "type": "array",
+          "minItems": 3,
+          "items": { "type": "number" }
+        }
+      }
+    },
+    "station25d": {
+      "type": "object",
+      "required": ["kind", "x", "y"],
+      "additionalProperties": true,
+      "properties": {
+        "kind": { "type": "string", "enum": ["pilot", "copilot", "medbed", "turret", "engineering"] },
+        "label": { "type": "string" },
+        "x": { "type": "number" },
+        "y": { "type": "number" }
+      }
+    },
+    "objective25d": {
+      "type": "object",
+      "required": ["kind", "x", "y"],
+      "additionalProperties": true,
+      "properties": {
+        "id": { "type": "string" },
+        "kind": { "type": "string", "enum": ["objective", "spawn", "capture", "ammo", "medstation"] },
+        "label": { "type": "string" },
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "z_m": { "type": "number" },
+        "radius_m": { "type": "number", "minimum": 0 }
+      }
+    },
+    "callout25d": {
+      "type": "object",
+      "required": ["label", "x", "y"],
+      "additionalProperties": true,
+      "properties": {
+        "label": { "type": "string" },
+        "x": { "type": "number" },
+        "y": { "type": "number" }
+      }
+    },
+    "boundsWorld3d": {
+      "type": "object",
+      "required": ["min", "max"],
+      "additionalProperties": false,
+      "properties": {
+        "min": { "$ref": "#/$defs/point3d" },
+        "max": { "$ref": "#/$defs/point3d" }
+      }
+    },
+    "spatialMatch": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "game_modes": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "location_patterns": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "zone_patterns": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "planet_patterns": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "bounds_world_m": { "$ref": "#/$defs/boundsWorld3d" }
+      }
+    },
+    "deck25dBase": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "label": { "type": "string" },
+        "z_norm": { "type": "number" },
+        "z_m": { "type": "number" },
+        "wall_h_m": { "type": "number", "minimum": 0 },
+        "wall_h": { "type": "number", "minimum": 0 },
+        "floors": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": { "$ref": "#/$defs/point2d" }
+          }
+        },
+        "walls": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/wallEntry" }
+        },
+        "obstacles": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/obstacle25d" }
+        },
+        "portals": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/portal25d" }
+        },
+        "stations": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/station25d" }
+        },
+        "objectives": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/objective25d" }
+        },
+        "callouts": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/callout25d" }
+        }
+      }
+    },
+    "interior25d": {
+      "type": "object",
+      "required": ["schema", "decks"],
+      "additionalProperties": true,
+      "properties": {
+        "key": { "type": "string" },
+        "ship_family": { "type": "string" },
+        "schema": { "const": "apsil_interior_25d/1" },
+        "status": {
+          "type": "string",
+          "enum": ["mapped", "draft_schematic", "pending", "none"]
+        },
+        "norm_scale_m": { "type": "number", "exclusiveMinimum": 0 },
+        "origin_offset_m": { "$ref": "#/$defs/point3d" },
+        "decks": {
+          "type": "array",
+          "items": {
+            "allOf": [
+              { "$ref": "#/$defs/deck25dBase" },
+              { "required": ["id", "label", "z_norm"] }
+            ]
+          }
+        }
+      }
+    },
+    "map25d": {
+      "type": "object",
+      "required": ["schema", "name", "decks"],
+      "additionalProperties": true,
+      "properties": {
+        "key": { "type": "string" },
+        "id": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "schema": { "const": "apsil_map_25d/1" },
+        "status": {
+          "type": "string",
+          "enum": ["mapped", "draft_schematic", "pending", "none"]
+        },
+        "frame": { "type": "string", "enum": ["PLANET_FIXED", "WORLD_POS_M", "SHIP_LOCAL"] },
+        "coord_unit": { "type": "string", "enum": ["meters", "norm"] },
+        "norm_scale_m": { "type": "number", "exclusiveMinimum": 0 },
+        "origin_m": { "$ref": "#/$defs/point3d" },
+        "offset_m": { "$ref": "#/$defs/point3d" },
+        "game_modes": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "match": { "$ref": "#/$defs/spatialMatch" },
+        "decks": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "allOf": [
+              { "$ref": "#/$defs/deck25dBase" },
+              { "required": ["id", "label"] }
+            ]
+          }
+        }
+      }
+    },
+    "trackCheckpoint": {
+      "type": "object",
+      "required": ["type", "pos_m"],
+      "additionalProperties": true,
+      "properties": {
+        "id": { "type": "string" },
+        "index": { "type": "integer", "minimum": 0 },
+        "type": { "type": "string", "enum": ["start", "sector", "gate", "finish"] },
+        "label": { "type": "string" },
+        "sector": { "type": "integer", "minimum": 1, "maximum": 3 },
+        "pos_m": { "$ref": "#/$defs/point3d" },
+        "normal": { "$ref": "#/$defs/point3d" },
+        "radius_m": { "type": "number", "exclusiveMinimum": 0 },
+        "width_m": { "type": "number", "exclusiveMinimum": 0 },
+        "height_m": { "type": "number", "exclusiveMinimum": 0 },
+        "hidden": { "type": "boolean" }
+      }
+    },
+    "trackObstacle": {
+      "type": "object",
+      "required": ["kind", "pos_m"],
+      "additionalProperties": true,
+      "properties": {
+        "id": { "type": "string" },
+        "kind": { "type": "string", "enum": ["pylon", "arch", "wall", "rock", "building", "gate_frame"] },
+        "label": { "type": "string" },
+        "pos_m": { "$ref": "#/$defs/point3d" },
+        "size_m": { "$ref": "#/$defs/point3d" },
+        "yaw_deg": { "type": "number" },
+        "radius_m": { "type": "number", "exclusiveMinimum": 0 },
+        "height_m": { "type": "number", "exclusiveMinimum": 0 }
+      }
+    },
+    "track3d": {
+      "type": "object",
+      "required": ["schema", "name", "checkpoints"],
+      "additionalProperties": true,
+      "properties": {
+        "key": { "type": "string" },
+        "id": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "schema": { "const": "apsil_track_3d/1" },
+        "status": {
+          "type": "string",
+          "enum": ["mapped", "draft_schematic", "pending", "none"]
+        },
+        "frame": { "type": "string", "enum": ["PLANET_FIXED", "WORLD_POS_M"] },
+        "planet": { "type": "string" },
+        "origin_m": { "$ref": "#/$defs/point3d" },
+        "offset_m": { "$ref": "#/$defs/point3d" },
+        "corridor_radius_m": { "type": "number", "exclusiveMinimum": 0 },
+        "match": { "$ref": "#/$defs/spatialMatch" },
+        "centerline": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/point3d" }
+        },
+        "checkpoints": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/trackCheckpoint" }
+        },
+        "obstacles": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/trackObstacle" }
+        },
+        "mesh_3d": { "$ref": "#/$defs/model3d" }
+      }
+    }
+  }
+}

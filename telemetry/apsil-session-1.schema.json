@@ -1,0 +1,156 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://apsil.eu/schemas/apsil-session-1.schema.json",
+  "title": "Apsil Multi-Replay Session (apsil_session/1)",
+  "description": "Local multi-replay session manifest (.apsil-session.json) exported by Apsil Replay buildSessionManifest().",
+  "type": "object",
+  "required": [
+    "schema",
+    "exportedAtUtc",
+    "viewerVersion",
+    "sessionName",
+    "players"
+  ],
+  "additionalProperties": true,
+  "properties": {
+    "schema": {
+      "const": "apsil_session/1"
+    },
+    "exportedAtUtc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "viewerVersion": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sessionName": {
+      "type": "string"
+    },
+    "bookmarks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "id": { "type": "string", "minLength": 1, "maxLength": 64 },
+          "frameIndex": { "type": "integer", "minimum": 0 },
+          "relTimeSec": { "type": "number", "minimum": 0 },
+          "endFrameIndex": { "type": ["integer", "null"], "minimum": 0 },
+          "tEndSec": { "type": ["number", "null"], "minimum": 0 },
+          "t_end": { "type": ["number", "null"], "minimum": 0 },
+          "label": { "type": "string", "maxLength": 120 },
+          "note": { "type": ["string", "null"], "maxLength": 300 },
+          "povPlayerId": { "type": ["string", "null"], "maxLength": 64 },
+          "annotations_2d": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["id", "type", "x", "y"],
+              "additionalProperties": true,
+              "properties": {
+                "id": { "type": "string", "minLength": 1, "maxLength": 64 },
+                "type": { "type": "string", "enum": ["arrow", "circle", "note"] },
+                "color": { "type": "string", "enum": ["#F59E0B", "#56B4E9", "#D55E00"] },
+                "x": { "type": "number" },
+                "y": { "type": "number" },
+                "x2": { "type": ["number", "null"] },
+                "y2": { "type": ["number", "null"] },
+                "r": { "type": ["number", "null"], "minimum": 0 },
+                "text": { "type": ["string", "null"], "maxLength": 120 },
+                "frameName": { "type": ["string", "null"], "maxLength": 32 }
+              }
+            }
+          }
+        }
+      }
+    },
+    "settings": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "viewMode": { "type": ["string", "null"] },
+        "filterMode": { "type": ["string", "null"] },
+        "frameSelectionMode": { "type": ["string", "null"] },
+        "frameName": { "type": ["string", "null"] },
+        "colorMode": { "type": ["string", "null"] },
+        "camConvention": { "type": ["string", "null"] },
+        "cameraMode": { "type": ["string", "null"] },
+        "trailWindowSec": { "type": ["number", "null"] },
+        "battlelogScope": { "type": ["string", "null"] },
+        "aglPanelMode": { "type": ["string", "null"] },
+        "experienceMode": { "type": ["string", "null"], "enum": ["watch", "debrief", "lab", null] },
+        "videoLayout": { "type": ["string", "null"], "enum": ["split", "pip", "popout", null] },
+        "videoPipCorner": { "type": ["string", "null"], "enum": ["tl", "tr", "bl", "br", null] },
+        "videoPipSize": { "type": ["string", "null"], "enum": ["sm", "md", null] },
+        "videoCropMode": { "type": ["string", "null"], "enum": ["fit", "focus169", null] },
+        "videoEcoMode": { "type": ["boolean", "null"] },
+        "videoHudOverlay": { "type": ["boolean", "null"] },
+        "videoPinnedPlayerId": { "type": ["string", "null"] },
+        "videoSplitRatio": { "type": ["string", "null"], "enum": ["55-45", "50-50", "40-60", null] }
+      }
+    },
+    "activePlayerId": {
+      "type": ["string", "null"]
+    },
+    "targetPlayerId": {
+      "type": ["string", "null"]
+    },
+    "debriefSummary": {
+      "type": ["object", "null"],
+      "additionalProperties": true,
+      "properties": {
+        "cpaRangeM": { "type": ["number", "null"] },
+        "overlapSec": { "type": ["number", "null"] },
+        "shardMismatch": { "type": ["boolean", "null"] },
+        "mergeCount": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "players": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name"],
+        "additionalProperties": true,
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "name": { "type": "string" },
+          "filename": { "type": "string" },
+          "team": { "type": "string" },
+          "visible": { "type": "boolean" },
+          "timeOffsetMs": { "type": "number" },
+          "headTrackerActive": { "type": "boolean" },
+          "sourceFormat": { "type": "string" },
+          "embeddedCodec": { "type": "string", "enum": ["raw", "deflate-raw"] },
+          "embeddedDeflateB64": { "type": "string" },
+          "videoClips": {
+            "type": "array",
+            "description": "Optional local video clip metadata bound to this player track (relative basename only, zero absolute paths, zero binary media).",
+            "items": {
+              "type": "object",
+              "required": ["filename", "offsetMs"],
+              "additionalProperties": true,
+              "properties": {
+                "id": { "type": "string", "minLength": 1, "maxLength": 64 },
+                "filename": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 255,
+                  "pattern": "^[^:\\\\/*?\"<>|]+$",
+                  "not": { "pattern": "\\.\\." }
+                },
+                "sizeBytes": { "type": ["integer", "null"], "minimum": 0 },
+                "durationSec": { "type": ["number", "null"], "minimum": 0 },
+                "offsetMs": { "type": "number" },
+                "sourceRatio": { "type": ["string", "null"], "maxLength": 16 },
+                "cropMode": { "type": "string", "enum": ["fit", "focus169"] },
+                "syncStatus": { "type": ["string", "null"], "enum": ["synced", "presynced", "manual", null] },
+                "matchSource": { "type": ["string", "null"], "maxLength": 32, "pattern": "^[a-zA-Z0-9_-]*$" }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

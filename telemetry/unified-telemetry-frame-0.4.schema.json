@@ -1,0 +1,260 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://apsil.eu/schemas/unified-telemetry-frame-0.4.schema.json",
+  "title": "UnifiedTelemetryFrame v0.4",
+  "description": "Apsil local unified telemetry frame (schema_version 0.4, compatible with binary .apreplay v1..v6, magic APREPLAY).",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "session_id",
+    "frame_seq",
+    "timestamp_utc",
+    "monotonic_ms",
+    "source_status",
+    "identity",
+    "location",
+    "movement",
+    "look",
+    "actor",
+    "vehicle",
+    "events"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": { "type": "string", "enum": ["0.1", "0.2", "0.3", "0.4"] },
+    "session_id": { "type": "string", "minLength": 1 },
+    "frame_seq": { "type": "integer", "minimum": 1 },
+    "timestamp_utc": { "type": "string", "format": "date-time" },
+    "monotonic_ms": { "type": ["number", "null"] },
+    "grpc_game_time_unix_ms": { "type": ["integer", "null"] },
+    "universe_time_unix_ms": { "type": ["integer", "null"] },
+    "source_status": {
+      "type": "object",
+      "required": [
+        "ocr_ok",
+        "ocr_latency_ms",
+        "ocr_confidence",
+        "ocr_outlier_rejected",
+        "grpc_connected",
+        "grpc_seq",
+        "grpc_age_ms"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "ocr_ok": { "type": "boolean" },
+        "ocr_latency_ms": { "type": ["number", "null"] },
+        "ocr_confidence": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+        "ocr_outlier_rejected": { "type": "boolean" },
+        "grpc_connected": { "type": "boolean" },
+        "grpc_seq": { "type": ["integer", "null"], "minimum": 0 },
+        "grpc_age_ms": { "type": ["number", "null"], "minimum": 0 },
+        "clock_offset_ms": { "type": ["number", "null"] },
+        "clock_sync_source": { "type": "string", "enum": ["none", "local", "local_utc", "synced", "sntp", "backend", "live_ws"] },
+        "is_duplicate_pixel_frame": { "type": ["boolean", "null"] },
+        "ocr_pos_ctc_conf": { "type": ["number", "null"], "minimum": 0, "maximum": 1, "description": "Mean per-character CTC probability (float64 within [0.0..1.0])." },
+        "ocr_cam_dir_ctc_conf": { "type": ["number", "null"], "minimum": 0, "maximum": 1, "description": "Mean per-character CTC probability (float64 within [0.0..1.0])." },
+        "cam_dir_glitch_detected": { "type": ["boolean", "null"] }
+      }
+    },
+    "identity": {
+      "type": "object",
+      "required": ["player_name", "client_id", "shard_id"],
+      "additionalProperties": false,
+      "properties": {
+        "player_name": { "type": ["string", "null"] },
+        "client_id": { "type": ["string", "null"] },
+        "shard_id": { "type": ["string", "null"] }
+      }
+    },
+    "game": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "state": { "type": ["string", "null"] },
+        "game_mode": { "type": ["string", "null"] },
+        "menu_open": { "type": ["boolean", "null"] },
+        "shard_name": { "type": ["string", "null"] }
+      }
+    },
+    "location": {
+      "type": "object",
+      "required": [
+        "current_location",
+        "planet",
+        "planet_status",
+        "hierarchy",
+        "armistice_zone",
+        "world_frame",
+        "world_pos_m",
+        "solar_pos_m",
+        "ship_zone",
+        "ship_local_pos_m",
+        "radius_m",
+        "elevation_m",
+        "altitude_m",
+        "agl_m"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "current_location": { "type": ["string", "null"] },
+        "planet": { "type": ["string", "null"] },
+        "planet_status": { "type": ["string", "null"] },
+        "hierarchy": { "type": "array", "items": { "type": "string" } },
+        "jurisdiction": { "type": ["string", "null"] },
+        "armistice_zone": { "type": ["boolean", "null"] },
+        "world_frame": {
+          "type": "string",
+          "enum": ["PLANET_FIXED", "PLANET_COARSE", "SOLAR_SYSTEM", "ROOT", "NONE"]
+        },
+        "world_pos_m": { "$ref": "#/$defs/nullableVec3" },
+        "world_pos_raw_m": { "$ref": "#/$defs/nullableVec3" },
+        "solar_pos_m": { "$ref": "#/$defs/nullableVec3" },
+        "ship_zone": { "type": ["string", "null"] },
+        "ship_local_pos_m": { "$ref": "#/$defs/nullableVec3" },
+        "radius_m": { "type": ["number", "null"] },
+        "elevation_m": { "type": ["number", "null"] },
+        "altitude_m": { "type": ["number", "null"] },
+        "agl_m": { "type": ["number", "null"] }
+      }
+    },
+    "movement": {
+      "type": "object",
+      "required": [
+        "ocr_speed_mps",
+        "ocr_velocity_mps",
+        "grpc_speed_mps",
+        "vertical_speed_mps",
+        "heading_deg",
+        "g_current",
+        "boost_engaged",
+        "boost_reserves",
+        "ifcs_coupled",
+        "is_landed",
+        "gear",
+        "vtol"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "ocr_speed_mps": { "type": ["number", "null"] },
+        "ocr_velocity_mps": { "$ref": "#/$defs/nullableVec3" },
+        "grpc_speed_mps": { "type": ["number", "null"] },
+        "vertical_speed_mps": { "type": ["number", "null"] },
+        "heading_deg": { "type": ["number", "null"] },
+        "g_current": { "type": ["number", "null"] },
+        "boost_engaged": { "type": ["boolean", "null"] },
+        "boost_reserves": { "type": ["number", "null"] },
+        "ifcs_coupled": { "type": ["boolean", "null"] },
+        "is_landed": { "type": ["boolean", "null"] },
+        "gear": { "type": ["string", "null"] },
+        "vtol": { "type": ["string", "null"] }
+      }
+    },
+    "look": {
+      "type": "object",
+      "required": ["cam_dir", "fov_deg"],
+      "additionalProperties": false,
+      "properties": {
+        "cam_dir": { "$ref": "#/$defs/nullableVec3", "description": "Camera orientation in Euler angles (degrees) {x, y, z} within [-180, +180]." },
+        "fov_deg": { "type": ["number", "null"] },
+        "cam_dir_raw": { "$ref": "#/$defs/nullableVec3", "description": "Raw pre-filter camera orientation in Euler angles (degrees) {x, y, z} within [-180, +180]." },
+        "focal_mm": { "type": ["number", "null"] }
+      }
+    },
+    "actor": {
+      "type": "object",
+      "required": [
+        "locomotion",
+        "crew_role",
+        "seat_name",
+        "operator_mode",
+        "health",
+        "heart_rate",
+        "external_temp_c",
+        "breathable"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "locomotion": { "type": ["string", "null"] },
+        "crew_role": { "type": ["string", "null"] },
+        "seat_name": { "type": ["string", "null"] },
+        "operator_mode": { "type": ["string", "null"] },
+        "health": { "type": ["number", "null"] },
+        "health_max": { "type": ["number", "null"] },
+        "oxygen": { "type": ["number", "null"] },
+        "heart_rate": { "type": ["number", "null"] },
+        "external_temp_c": { "type": ["number", "null"] },
+        "breathable": { "type": ["boolean", "null"] },
+        "gravity": { "type": ["number", "null"] },
+        "pressure": { "type": ["number", "null"] }
+      }
+    },
+    "vehicle": {
+      "type": "object",
+      "required": [
+        "name",
+        "class_name",
+        "type",
+        "master_mode",
+        "health",
+        "shield_level",
+        "shield_faces",
+        "gunfire",
+        "qt_state",
+        "qt_destination"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": ["string", "null"] },
+        "class_name": { "type": ["string", "null"] },
+        "type": { "type": ["string", "null"] },
+        "master_mode": { "type": ["string", "null"] },
+        "health": { "type": ["number", "null"] },
+        "shield_level": { "type": ["number", "null"] },
+        "shield_faces": { "type": "array", "items": { "type": ["number", "null"] } },
+        "gunfire": { "type": ["number", "null"] },
+        "qt_state": { "type": ["string", "null"] },
+        "qt_destination": { "type": ["string", "null"] },
+        "doors_open": { "type": ["string", "null"] },
+        "gravity_generators": { "type": ["boolean", "null"] },
+        "life_support": { "type": ["boolean", "null"] }
+      }
+    },
+    "combat": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "properties": {
+        "decoy_count": { "type": ["integer", "null"] },
+        "noise_count": { "type": ["integer", "null"] },
+        "ann_hit": { "type": ["string", "null"] },
+        "ann_misl": { "type": ["string", "null"] },
+        "ann_radr": { "type": ["string", "null"] },
+        "ann_prox": { "type": ["string", "null"] },
+        "ann_shld": { "type": ["string", "null"] },
+        "ann_wpn": { "type": ["string", "null"] },
+        "ann_thr": { "type": ["string", "null"] },
+        "master_mode_spooled": { "type": ["boolean", "null"] },
+        "weapons_total": { "type": ["integer", "null"] },
+        "weapons_powered": { "type": ["integer", "null"] },
+        "weapons_ready": { "type": ["integer", "null"] },
+        "weapon_preset": { "type": ["string", "null"] }
+      }
+    },
+    "events": { "type": "array", "items": { "type": "string" } },
+    "combat_events": { "type": "array", "items": { "type": "string" } }
+  },
+  "$defs": {
+    "vec3": {
+      "type": "object",
+      "required": ["x", "y", "z"],
+      "additionalProperties": false,
+      "properties": {
+        "x": { "type": ["number", "null"] },
+        "y": { "type": ["number", "null"] },
+        "z": { "type": ["number", "null"] }
+      }
+    },
+    "nullableVec3": {
+      "anyOf": [{ "$ref": "#/$defs/vec3" }, { "type": "null" }]
+    }
+  }
+}

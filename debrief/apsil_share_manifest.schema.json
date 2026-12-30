@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://apsil.eu/schemas/apsil_share_manifest.schema.json",
+  "title": "Apsil Post-Session Debrief Share Manifest v1.1 (apsil_share_manifest/1)",
+  "description": "Consent manifest (v1.1) for player-initiated post-session debrief file exchange using an API counter-signed installation public key (D1, apsil_install_cert/1). Hard max expiry 30 days. Canonical UTF-8 sorted-key JSON (omitting signature) signed ES256 IEEE P1363. SUBJECT TO WRITTEN RSI APPROVAL (profile full-lab only).",
+  "type": "object",
+  "required": [
+    "schema",
+    "purpose",
+    "sender_display_name",
+    "recording",
+    "recipients_scope",
+    "field_profile",
+    "includes_telemetry",
+    "created_utc",
+    "expires_utc",
+    "tool",
+    "signature"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": { "const": "apsil_share_manifest/1" },
+    "purpose": { "const": "post_session_debrief" },
+    "sender_display_name": { "type": "string", "minLength": 1, "maxLength": 64 },
+    "recording": {
+      "type": "object",
+      "required": ["start_utc", "end_utc", "frames", "sha256"],
+      "additionalProperties": false,
+      "properties": {
+        "start_utc": { "type": "string", "format": "date-time" },
+        "end_utc": { "type": "string", "format": "date-time" },
+        "frames": { "type": "integer", "minimum": 1 },
+        "sha256": { "type": "string", "pattern": "^[A-Fa-f0-9]{64}$" }
+      }
+    },
+    "recipients_scope": { "const": "participants_of_engagement" },
+    "field_profile": { "const": "debrief_v1" },
+    "includes_telemetry": { "type": "boolean" },
+    "created_utc": { "type": "string", "format": "date-time" },
+    "expires_utc": { "type": "string", "format": "date-time" },
+    "tool": {
+      "type": "object",
+      "required": ["name", "version", "sdk"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "version": { "type": "string", "minLength": 1 },
+        "sdk": { "type": "string", "minLength": 1 }
+      }
+    },
+    "signature": {
+      "type": "object",
+      "required": ["alg", "key_id", "public_key", "install_cert", "value"],
+      "additionalProperties": false,
+      "properties": {
+        "alg": { "const": "ES256" },
+        "key_id": { "type": "string", "pattern": "^[a-f0-9]{16}$" },
+        "public_key": {
+          "type": "object",
+          "required": ["kty", "crv", "x", "y"],
+          "additionalProperties": false,
+          "properties": {
+            "kty": { "const": "EC" },
+            "crv": { "const": "P-256" },
+            "x": { "type": "string", "pattern": "^[A-Za-z0-9_-]{42,44}$" },
+            "y": { "type": "string", "pattern": "^[A-Za-z0-9_-]{42,44}$" }
+          }
+        },
+        "install_cert": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+$"
+        },
+        "value": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}

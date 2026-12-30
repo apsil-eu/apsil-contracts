@@ -1,0 +1,83 @@
+name: Bug Report
+description: Report a schema, binary format spec, SDK proto, or design-token bug in apsil-contracts
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        > [!CAUTION]
+        > **PRIVACY & IP WARNING — READ BEFORE SUBMITTING**
+        > **NEVER paste or attach:**
+        > - Your Star Citizen **`Client ID`**, **`USER.cfg` secrets**, **gRPC passphrase**, or private tokens
+        > - Raw **`.p4k`** game files or copyrighted CIG assets
+        > - Real player telemetry dumps or raw `.apreplay` / `.jsonl` captures (use synthetic data only)
+        >
+        > For **security vulnerabilities**, do **not** open a public issue — email `contact@apsil.eu` (`[INCIDENT-SEC]`) or see [apsil.eu/security.html](https://apsil.eu/security.html).
+
+  - type: input
+    id: contracts_version
+    attributes:
+      label: apsil-contracts version / commit
+      description: Release tag or commit SHA
+      placeholder: "e.g. v0.6.10"
+    validations:
+      required: true
+
+  - type: input
+    id: game_version
+    attributes:
+      label: Star Citizen SDK / game version
+      description: Relevant SDK tag or Star Citizen version
+      placeholder: "e.g. sc-5.0.4 (6142464d) / Star Citizen 5.0.4"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - Telemetry Schemas / .apreplay Spec (telemetry/)
+        - DebriefShare Schemas (debrief/ — locked)
+        - Upstream SDK Proto Definitions (schemas-sdk/)
+        - Design Tokens / SVGs / SIL OFL Fonts (design-tokens/)
+        - Schema Validator (scripts/validate-schemas.mjs)
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Steps or synthetic payload triggering the schema/spec issue
+      placeholder: |
+        1. Run `node scripts/validate-schemas.mjs --require-ajv`
+        2. ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Expected vs. actual behavior
+      description: Describe the discrepancy in schema validation, parity vectors, or format docs
+    validations:
+      required: true
+
+  - type: textarea
+    id: diagnostic
+    attributes:
+      label: Environment & validator output
+      description: Node.js / AJV version and relevant command output (synthetic payloads only — zero personal IDs or secrets).
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: privacy_check
+    attributes:
+      label: Privacy & IP checklist
+      options:
+        - label: I confirm this report uses synthetic data only and contains ZERO Star Citizen Client IDs, USER.cfg secrets, private tokens, or .p4k files.
+          required: true

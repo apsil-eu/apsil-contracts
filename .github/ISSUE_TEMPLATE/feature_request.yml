@@ -1,0 +1,52 @@
+name: Feature Request
+description: Propose a schema, format, or design-token improvement in apsil-contracts
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        > [!NOTE]
+        > **Scope & Non-Goals Reminder**
+        > `apsil-contracts` is an **MIT + SIL OFL 1.1** open specification repository for strictly **read-only telemetry**. Proposals are **out of scope** if they introduce:
+        > - Game automation, macros, or `TriggerGameAction` contracts
+        > - `.p4k` game data, copyrighted CIG assets, or non-OFL/proprietary fonts
+        > - Real-time relay specifications pending written RSI approval
+
+  - type: dropdown
+    id: component
+    attributes:
+      label: Target area
+      options:
+        - Telemetry Schemas / .apreplay Format (telemetry/)
+        - DebriefShare Schemas (debrief/)
+        - SDK Proto Sync (schemas-sdk/)
+        - Design Tokens / Vector Icons (design-tokens/)
+        - Schema Validation Tooling (scripts/)
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Motivation & use case
+      description: Why is this contract or token change needed across Apsil Agent / Apsil Web?
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed specification change
+      description: Describe the schema fields, backward-compatibility impact, and synthetic parity vectors.
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: scope_check
+    attributes:
+      label: Boundary confirmation
+      options:
+        - label: This proposal stays within Apsil's read-only telemetry boundary and uses 100% original / MIT / SIL OFL 1.1 content (zero .p4k or CIG assets).
+          required: true

@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://apsil.eu/schemas/apsil_install_cert.schema.json",
+  "title": "Apsil DebriefShare Installation Public Key Certificate (apsil_install_cert/1)",
+  "description": "Compact JWS payload counter-signing an installation-generated ECDSA P-256 public key for 100% offline DebriefShare verification (D1). Contains ZERO user ID, Discord ID, or Star Citizen telemetry data. iss intentionally omits URL scheme to prevent OAuth access-token confusion.",
+  "type": "object",
+  "required": ["schema", "iss", "aud", "sub", "kid", "iat", "exp", "jwk"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": { "const": "apsil_install_cert/1" },
+    "iss": { "const": "api.apsil.eu" },
+    "aud": { "const": "apsil-debrief-verify" },
+    "sub": { "type": "string", "pattern": "^install:[a-f0-9]{16}$" },
+    "kid": { "type": "string", "pattern": "^[a-f0-9]{16}$" },
+    "iat": { "type": "integer", "minimum": 0 },
+    "exp": { "type": "integer", "minimum": 0 },
+    "jwk": {
+      "type": "object",
+      "required": ["kty", "crv", "x", "y"],
+      "additionalProperties": false,
+      "properties": {
+        "kty": { "const": "EC" },
+        "crv": { "const": "P-256" },
+        "x": { "type": "string", "pattern": "^[A-Za-z0-9_-]{42,44}$" },
+        "y": { "type": "string", "pattern": "^[A-Za-z0-9_-]{42,44}$" }
+      }
+    }
+  }
+}

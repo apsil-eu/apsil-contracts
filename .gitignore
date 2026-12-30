@@ -1,0 +1,14 @@
+*.local.json
+.env
+*.key
+*.age
+*.tmp
+*.log
+captures/
+*.jsonl
+*.apreplay
+*.apsil-session.json
+*.pem
+*.secret
+__pycache__/
+*.pyc

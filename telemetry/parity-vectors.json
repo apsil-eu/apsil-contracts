@@ -1,0 +1,455 @@
+{
+  "schema": "apsil_parity_vectors/1",
+  "synthetic": true,
+  "description": "100% synthetic parity test vectors for C# (BinaryDeltaReplaySink) <-> JS (replay-core binary decoder) v1..v6 compatibility. Zero game-derived data.",
+  "binary_header": {
+    "magic_ascii": "APREPLAY",
+    "magic_hex": "41 50 52 45 50 4C 41 59",
+    "header_bytes": 16,
+    "endianness": "little",
+    "current_format_version": 6,
+    "supported_read_versions": [1, 2, 3, 4, 5, 6],
+    "header_flag_compress_deflate": 1,
+    "default_keyframe_interval": 60,
+    "chunk_magic_ascii": "CHNK",
+    "chunk_magic_u32_le_hex": "0x4B4E4843",
+    "chunk_header_bytes": 15,
+    "max_uncompressed_bytes": 67108864
+  },
+  "section_mask_bits": {
+    "0": "Root",
+    "1": "SourceStatus",
+    "2": "Identity",
+    "3": "Location (bits 0..13 v1, bit 14 WorldPosRawM v3+)",
+    "4": "Movement",
+    "5": "Look (cam_dir Euler deg [-180..+180], fov_deg)",
+    "6": "Actor",
+    "7": "Vehicle",
+    "8": "Events",
+    "9": "Combat (v2+, 14 bits 0..13)",
+    "10": "CombatEvents (v2+)",
+    "11": "V04Ext (v4+, 12 bits 0..11)",
+    "12": "V05ClockExt (v5+, 2 bits 0..1)",
+    "13": "V06OcrQualityExt (v6+, 6 bits 0..5)"
+  },
+  "v06_ocr_quality_ext_mask_bits": {
+    "0": "source_status.is_duplicate_pixel_frame",
+    "1": "source_status.ocr_pos_ctc_conf",
+    "2": "source_status.ocr_cam_dir_ctc_conf",
+    "3": "source_status.cam_dir_glitch_detected",
+    "4": "look.cam_dir_raw",
+    "5": "look.focal_mm"
+  },
+  "v04_ext_mask_bits": {
+    "0": "game.state",
+    "1": "game.game_mode",
+    "2": "game.menu_open",
+    "3": "game.shard_name",
+    "4": "location.jurisdiction",
+    "5": "actor.gravity",
+    "6": "actor.pressure",
+    "7": "actor.oxygen",
+    "8": "actor.health_max",
+    "9": "vehicle.doors_open",
+    "10": "vehicle.gravity_generators",
+    "11": "vehicle.life_support"
+  },
+  "vectors": [
+    {
+      "id": "v04_space_planet_combat",
+      "expected_section_mask": 8191,
+      "expected_location_raw_bit_set": false,
+      "expected_v04_ext_mask": 4095,
+      "frame": {
+        "schema_version": "0.4",
+        "session_id": "20261223T000000Z-synth001",
+        "frame_seq": 1,
+        "timestamp_utc": "2026-12-23T00:00:01.0000000Z",
+        "monotonic_ms": 100.5,
+        "grpc_game_time_unix_ms": 1797984001000,
+        "universe_time_unix_ms": 32245525614000,
+        "source_status": {
+          "ocr_ok": true,
+          "ocr_latency_ms": 21.3,
+          "ocr_confidence": 1.0,
+          "ocr_outlier_rejected": false,
+          "grpc_connected": true,
+          "grpc_seq": 101,
+          "grpc_age_ms": 12.0,
+          "clock_offset_ms": 1.5,
+          "clock_sync_source": "backend"
+        },
+        "identity": {
+          "player_name": "Pilot-Alpha",
+          "client_id": "100000000001",
+          "shard_id": "synth_shard_01"
+        },
+        "game": {
+          "state": "IN_GAME",
+          "game_mode": "SC_Default",
+          "menu_open": false,
+          "shard_name": "SYNTH-EU-01"
+        },
+        "location": {
+          "current_location": "SynthPlanetA",
+          "planet": "synthplaneta",
+          "planet_status": "Load Complete",
+          "hierarchy": ["SynthSystem", "SynthPlanetA"],
+          "jurisdiction": "UEE_Synth",
+          "armistice_zone": false,
+          "world_frame": "PLANET_FIXED",
+          "world_pos_m": { "x": -1000.25, "y": 2500.5, "z": 300.75 },
+          "solar_pos_m": { "x": 15000000000.0, "y": -2500000000.0, "z": 42000.0 },
+          "ship_zone": "ANVL_Hornet_F7A_Mk2_100000000001",
+          "ship_local_pos_m": { "x": 0.0, "y": 2.5, "z": 0.4 },
+          "radius_m": 1000000.0,
+          "elevation_m": 120.0,
+          "altitude_m": 420.75,
+          "agl_m": 300.75
+        },
+        "movement": {
+          "ocr_speed_mps": 150.0,
+          "ocr_velocity_mps": { "x": 150.0, "y": 0.0, "z": 0.0 },
+          "grpc_speed_mps": 150.2,
+          "vertical_speed_mps": 0.5,
+          "heading_deg": 90.0,
+          "g_current": 1.2,
+          "boost_engaged": false,
+          "boost_reserves": 1.0,
+          "ifcs_coupled": true,
+          "is_landed": false,
+          "gear": "VEHICLE_COMPONENT_DEPLOYMENT_STATE_RETRACTED",
+          "vtol": "VEHICLE_COMPONENT_DEPLOYMENT_STATE_RETRACTED"
+        },
+        "look": {
+          "cam_dir": { "x": 15.0, "y": 0.0, "z": -90.0 },
+          "fov_deg": 70.0
+        },
+        "actor": {
+          "locomotion": "ACTOR_LOCOMOTION_STATE_SEATED",
+          "crew_role": "ACTOR_CREW_ROLE_PILOT",
+          "seat_name": "Seat_Pilot_Synth",
+          "operator_mode": "ACTOR_OPERATOR_MODE_COMBAT",
+          "health": 100.0,
+          "health_max": 100.0,
+          "oxygen": 1.0,
+          "heart_rate": 68.0,
+          "external_temp_c": 20.0,
+          "breathable": true,
+          "gravity": 1.0,
+          "pressure": 1.0
+        },
+        "vehicle": {
+          "name": "Hornet F7A Mk II",
+          "class_name": "ANVL_Hornet_F7A_Mk2",
+          "type": "VEHICLE_TYPE_SPACESHIP",
+          "master_mode": "VEHICLE_MASTER_MODE_SCM",
+          "health": 1.0,
+          "shield_level": 1.0,
+          "shield_faces": [1.0, 1.0],
+          "gunfire": 0.0,
+          "qt_state": "QUANTUM_TRAVEL_STATE_IDLE",
+          "qt_destination": null,
+          "doors_open": "CLOSED",
+          "gravity_generators": true,
+          "life_support": true
+        },
+        "combat": {
+          "decoy_count": 16,
+          "noise_count": 8,
+          "ann_hit": "OFF",
+          "ann_misl": "OFF",
+          "ann_radr": "OFF",
+          "ann_prox": "OFF",
+          "ann_shld": "OFF",
+          "ann_wpn": "ON",
+          "ann_thr": "OFF",
+          "master_mode_spooled": true,
+          "weapons_total": 4,
+          "weapons_powered": 4,
+          "weapons_ready": 4,
+          "weapon_preset": "DEFAULT"
+        },
+        "events": ["GAME_EVENT_TYPE_ACTOR_ENTER_SEAT"],
+        "combat_events": ["OP_MODE_COMBAT"]
+      }
+    },
+    {
+      "id": "v04_fps_eva_ac_ext_section",
+      "expected_section_mask": 2303,
+      "expected_location_raw_bit_set": false,
+      "expected_v04_ext_mask": 511,
+      "frame": {
+        "schema_version": "0.4",
+        "session_id": "20261223T000000Z-synth002",
+        "frame_seq": 2,
+        "timestamp_utc": "2026-12-23T00:00:02.0000000Z",
+        "monotonic_ms": 200.0,
+        "grpc_game_time_unix_ms": 1797984002000,
+        "universe_time_unix_ms": null,
+        "source_status": {
+          "ocr_ok": true,
+          "ocr_latency_ms": 18.5,
+          "ocr_confidence": 0.95,
+          "ocr_outlier_rejected": false,
+          "grpc_connected": true,
+          "grpc_seq": 202,
+          "grpc_age_ms": 8.0
+        },
+        "identity": {
+          "player_name": "Runner-Bravo",
+          "client_id": "100000000002",
+          "shard_id": "synth_ac_01"
+        },
+        "game": {
+          "state": "IN_GAME",
+          "game_mode": "EA_FPSGUNGAME",
+          "menu_open": false,
+          "shard_name": "SYNTH-AC-01"
+        },
+        "location": {
+          "current_location": "SynthArenaStation",
+          "planet": null,
+          "planet_status": null,
+          "hierarchy": ["SynthArena"],
+          "jurisdiction": "ARENA_SYNTH",
+          "armistice_zone": false,
+          "world_frame": "SOLAR_SYSTEM",
+          "world_pos_m": { "x": 120.0, "y": 45.0, "z": 12.0 },
+          "solar_pos_m": { "x": 120.0, "y": 45.0, "z": 12.0 },
+          "ship_zone": null,
+          "ship_local_pos_m": null,
+          "radius_m": null,
+          "elevation_m": null,
+          "altitude_m": null,
+          "agl_m": null
+        },
+        "movement": {
+          "ocr_speed_mps": 4.2,
+          "ocr_velocity_mps": { "x": 4.2, "y": 0.0, "z": 0.0 },
+          "grpc_speed_mps": null,
+          "vertical_speed_mps": null,
+          "heading_deg": null,
+          "g_current": null,
+          "boost_engaged": null,
+          "boost_reserves": null,
+          "ifcs_coupled": null,
+          "is_landed": null,
+          "gear": null,
+          "vtol": null
+        },
+        "look": {
+          "cam_dir": { "x": 4.5, "y": -1.2, "z": 45.0 },
+          "fov_deg": 75.0
+        },
+        "actor": {
+          "locomotion": "ACTOR_LOCOMOTION_STATE_EVA",
+          "crew_role": null,
+          "seat_name": null,
+          "operator_mode": "ACTOR_OPERATOR_MODE_FPS",
+          "health": 82.5,
+          "health_max": 100.0,
+          "oxygen": 0.74,
+          "heart_rate": 98.0,
+          "external_temp_c": -120.0,
+          "breathable": false,
+          "gravity": 0.0,
+          "pressure": 0.0
+        },
+        "vehicle": {
+          "name": null,
+          "class_name": null,
+          "type": null,
+          "master_mode": null,
+          "health": null,
+          "shield_level": null,
+          "shield_faces": [],
+          "gunfire": null,
+          "qt_state": null,
+          "qt_destination": null
+        },
+        "events": []
+      }
+    },
+    {
+      "id": "v04_outlier_world_pos_raw",
+      "expected_section_mask": 255,
+      "expected_location_raw_bit_set": true,
+      "expected_v04_ext_mask": 0,
+      "frame": {
+        "schema_version": "0.4",
+        "session_id": "20261223T000000Z-synth003",
+        "frame_seq": 3,
+        "timestamp_utc": "2026-12-23T00:00:03.0000000Z",
+        "monotonic_ms": 300.0,
+        "grpc_game_time_unix_ms": null,
+        "universe_time_unix_ms": null,
+        "source_status": {
+          "ocr_ok": true,
+          "ocr_latency_ms": 25.1,
+          "ocr_confidence": 0.8,
+          "ocr_outlier_rejected": true,
+          "grpc_connected": false,
+          "grpc_seq": null,
+          "grpc_age_ms": null
+        },
+        "identity": {
+          "player_name": null,
+          "client_id": "100000000003",
+          "shard_id": null
+        },
+        "location": {
+          "current_location": "SynthPlanetA",
+          "planet": "synthplaneta",
+          "planet_status": "Load Complete",
+          "hierarchy": [],
+          "armistice_zone": null,
+          "world_frame": "PLANET_FIXED",
+          "world_pos_m": { "x": -1000.25, "y": 2500.5, "z": 300.75 },
+          "world_pos_raw_m": { "x": 1000.25, "y": 2500.5, "z": 300.75 },
+          "solar_pos_m": null,
+          "ship_zone": null,
+          "ship_local_pos_m": null,
+          "radius_m": 1000000.0,
+          "elevation_m": 120.0,
+          "altitude_m": 420.75,
+          "agl_m": 300.75
+        },
+        "movement": {
+          "ocr_speed_mps": null,
+          "ocr_velocity_mps": null,
+          "grpc_speed_mps": null,
+          "vertical_speed_mps": null,
+          "heading_deg": null,
+          "g_current": null,
+          "boost_engaged": null,
+          "boost_reserves": null,
+          "ifcs_coupled": null,
+          "is_landed": null,
+          "gear": null,
+          "vtol": null
+        },
+        "look": {
+          "cam_dir": { "x": 0.0, "y": 0.0, "z": 90.0 },
+          "fov_deg": 70.0
+        },
+        "actor": {
+          "locomotion": null,
+          "crew_role": null,
+          "seat_name": null,
+          "operator_mode": null,
+          "health": null,
+          "heart_rate": null,
+          "external_temp_c": null,
+          "breathable": null
+        },
+        "vehicle": {
+          "name": null,
+          "class_name": null,
+          "type": null,
+          "master_mode": null,
+          "health": null,
+          "shield_level": null,
+          "shield_faces": [],
+          "gunfire": null,
+          "qt_state": null,
+          "qt_destination": null
+        },
+        "events": []
+      }
+    },
+    {
+      "id": "v06_ocr_quality_ext",
+      "expected_section_mask": 8447,
+      "expected_location_raw_bit_set": false,
+      "expected_v04_ext_mask": 0,
+      "expected_v06_ocr_quality_ext_mask": 63,
+      "frame": {
+        "schema_version": "0.4",
+        "session_id": "20261225T000000Z-synth006",
+        "frame_seq": 6,
+        "timestamp_utc": "2026-12-25T00:00:06.0000000Z",
+        "monotonic_ms": 600.0,
+        "grpc_game_time_unix_ms": null,
+        "universe_time_unix_ms": null,
+        "source_status": {
+          "ocr_ok": true,
+          "ocr_latency_ms": 11.4,
+          "ocr_confidence": 1.0,
+          "ocr_outlier_rejected": false,
+          "grpc_connected": false,
+          "grpc_seq": null,
+          "grpc_age_ms": null,
+          "is_duplicate_pixel_frame": true,
+          "ocr_pos_ctc_conf": 0.942,
+          "ocr_cam_dir_ctc_conf": 0.815,
+          "cam_dir_glitch_detected": true
+        },
+        "identity": {
+          "player_name": "Pilot-V6",
+          "client_id": "100000000006",
+          "shard_id": null
+        },
+        "location": {
+          "current_location": "SynthPlanetA",
+          "planet": "synthplaneta",
+          "planet_status": "Load Complete",
+          "hierarchy": [],
+          "armistice_zone": null,
+          "world_frame": "PLANET_FIXED",
+          "world_pos_m": { "x": 100.0, "y": 200.0, "z": 300.0 },
+          "solar_pos_m": null,
+          "ship_zone": null,
+          "ship_local_pos_m": null,
+          "radius_m": 1000000.0,
+          "elevation_m": 50.0,
+          "altitude_m": 350.0,
+          "agl_m": 300.0
+        },
+        "movement": {
+          "ocr_speed_mps": 12.5,
+          "ocr_velocity_mps": { "x": 12.5, "y": 0.0, "z": 0.0 },
+          "grpc_speed_mps": null,
+          "vertical_speed_mps": null,
+          "heading_deg": null,
+          "g_current": null,
+          "boost_engaged": null,
+          "boost_reserves": null,
+          "ifcs_coupled": null,
+          "is_landed": null,
+          "gear": null,
+          "vtol": null
+        },
+        "look": {
+          "cam_dir": { "x": 12.0, "y": 1.5, "z": -45.0 },
+          "fov_deg": 70.0,
+          "cam_dir_raw": { "x": 18.25, "y": 2.0, "z": -52.5 },
+          "focal_mm": 24.5
+        },
+        "actor": {
+          "locomotion": null,
+          "crew_role": null,
+          "seat_name": null,
+          "operator_mode": null,
+          "health": null,
+          "heart_rate": null,
+          "external_temp_c": null,
+          "breathable": null
+        },
+        "vehicle": {
+          "name": null,
+          "class_name": null,
+          "type": null,
+          "master_mode": null,
+          "health": null,
+          "shield_level": null,
+          "shield_faces": [],
+          "gunfire": null,
+          "qt_state": null,
+          "qt_destination": null
+        },
+        "events": []
+      }
+    }
+  ]
+}

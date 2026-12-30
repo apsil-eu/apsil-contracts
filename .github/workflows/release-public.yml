@@ -1,0 +1,87 @@
+name: Release Public (apsil-contracts)
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release-contracts:
+    if: startsWith(github.repository, 'apsil-eu/')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Valider le tag Git, JSON, OFL, polices et SVG
+        env:
+          REF_NAME: ${{ github.ref_name }}
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $errors = New-Object System.Collections.Generic.List[string]
+
+          $tag = $env:REF_NAME
+          if ($tag -notmatch "^v(\d+\.\d+\.\d+(\.\d+)?)$") {
+            throw "INVALID_TAG_FORMAT: $tag (expected vA.B.C or vA.B.C.D)"
+          }
+          $tagVersion = $Matches[1]
+
+          if (Test-Path "live") {
+            $errors.Add("PRIVATE_DIR_PRESENT: live/ must not be present on public mirror")
+          }
+
+          foreach ($dir in @("telemetry", "debrief")) {
+            $files = Get-ChildItem $dir -Filter "*.json" -File -ErrorAction SilentlyContinue
+            if ($null -eq $files -or $files.Count -eq 0) {
+              $errors.Add("EMPTY_JSON_DIR: $dir")
+            }
+            foreach ($f in $files) {
+              try { Get-Content $f.FullName -Raw -Encoding UTF8 | ConvertFrom-Json | Out-Null }
+              catch { $errors.Add("INVALID_JSON: $($f.FullName)") }
+            }
+          }
+
+          try { Get-Content "design-tokens/tokens.json" -Raw -Encoding UTF8 | ConvertFrom-Json | Out-Null }
+          catch { $errors.Add("INVALID_JSON: design-tokens/tokens.json") }
+
+          $ofl = Get-Content "design-tokens/assets/fonts/OFL.txt" -Raw -Encoding UTF8
+          if ($ofl -notmatch "2017-2018" -or $ofl -notmatch "Chakra Petch" -or $ofl -notmatch "IBM Plex") {
+            $errors.Add("OFL_INCOMPLETE_OR_OUTDATED")
+          }
+
+          $woffCount = (Get-ChildItem "design-tokens/assets/fonts" -Filter "*.woff2" -File -ErrorAction SilentlyContinue).Count
+          if ($woffCount -ne 16) {
+            $errors.Add("BAD_WOFF2_COUNT: $woffCount (expected 16)")
+          }
+
+          $svgs = Get-ChildItem "design-tokens/assets" -Filter "*.svg" -File -ErrorAction SilentlyContinue
+          if ($svgs.Count -ne 6) {
+            $errors.Add("BAD_SVG_COUNT: $($svgs.Count) (expected 6)")
+          }
+          foreach ($svg in $svgs) {
+            $stxt = Get-Content $svg.FullName -Raw -Encoding UTF8
+            if ($stxt -match "<(text|tspan|image)\b") {
+              $errors.Add("SVG_FORBIDDEN_TAG: $($svg.Name)")
+            }
+          }
+
+          if ($errors.Count -gt 0) {
+            $errors | ForEach-Object { Write-Host "  - $_" }
+            exit 1
+          }
+          Write-Host "Release validation PASS: $tag (contracts=$tagVersion)"
+
+      - name: Creer la GitHub Release
+        if: startsWith(github.repository, 'apsil-eu/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          TAG="$REF_NAME"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG already exists, skipping creation."
+          else
+            gh release create "$TAG" --title "apsil-contracts $TAG" --generate-notes
+          fi
